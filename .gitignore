@@ -1,0 +1,6 @@
+# Photo assets stay local until explicitly approved for public release.
+docs/selected/
+*.zip
+*.tar.gz
+.env
+.env.*
