@@ -1,4 +1,4 @@
-import{wrap,frameLayout}from './layout.mjs?v=spacing-7';
+import{wrap,frameLayout}from './layout.mjs?v=spacing-8';
 import{advanceStrip,easeBloom,wheelDistance}from './motion.mjs?v=browse-6';
 const photos=window.PHOTOS||[],canvas=document.querySelector('#gallery'),ctx=canvas.getContext('2d'),cursor=document.querySelector('#cursor'),viewer=document.querySelector('#viewer'),image=document.querySelector('#viewer-image'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let width=innerWidth,height=innerHeight,offset=0,focus=width*.46,target=focus,pointer=null,hovering=false,drag=null,velocity=0,scrollRemaining=0,active=0,hover=null,page='index',open=-1,explosion=0,last=performance.now(),elapsed=0,items=[],keyboard=false,caption=-1,returnFocus;
