@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
-import {advanceStrip,easeBloom} from './docs/motion.mjs';
+import {advanceStrip,easeBloom,wheelDistance} from './docs/motion.mjs';
 const idle=advanceStrip({offset:0,velocity:0},1);
-assert.equal(idle.offset,36);
+assert.equal(idle.offset,14);
+assert.deepEqual(advanceStrip({offset:40,velocity:300,hovering:true},1),{offset:40,velocity:0,scrollRemaining:0});
+const wheel=advanceStrip({offset:40,velocity:300,hovering:true,scrollRemaining:90},.05);
+assert(wheel.offset>40&&wheel.offset<130&&wheel.scrollRemaining>0);
+let settling={offset:40,velocity:0,hovering:true,scrollRemaining:90};
+for(let i=0;i<120;i++)settling={...advanceStrip(settling,1/60),hovering:true};
+assert(Math.abs(settling.offset-130)<.1);
+assert.equal(wheelDistance({deltaY:3,deltaMode:1},900),36);
+assert.equal(wheelDistance({deltaX:-48,deltaY:2},900),-36);
+assert.equal(wheelDistance({deltaY:1,deltaMode:2},900),210);
 const dragged=advanceStrip({offset:100,velocity:240,dragging:true},.05);
 assert.equal(dragged.offset,100);
 const released=advanceStrip({...dragged,dragging:false},.05);
@@ -12,5 +21,5 @@ assert(Math.abs(one.offset-many.offset)<1e-9);
 assert.equal(advanceStrip({offset:0,velocity:0,reduced:true},1).offset,0);
 assert(easeBloom(0,1,.05)>0&&easeBloom(0,1,.05)<1);
 assert.equal(easeBloom(0,1,.05,true),1);
-console.log('PASS: continuous drift, drag release inertia, frame-rate independence, bloom easing, reduced motion');
+console.log('PASS: slower drift, hover pause, wheel while paused, wheel units, inertia and reduced motion');
 
