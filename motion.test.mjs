@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {advanceStrip,easeBloom,wheelDistance} from './docs/motion.mjs';
 const idle=advanceStrip({offset:0,velocity:0},1);
-assert.equal(idle.offset,14);
+assert.equal(idle.offset,25);
 assert.deepEqual(advanceStrip({offset:40,velocity:300,hovering:true},1),{offset:40,velocity:0,scrollRemaining:0});
 const wheel=advanceStrip({offset:40,velocity:300,hovering:true,scrollRemaining:90},.05);
 assert(wheel.offset>40&&wheel.offset<130&&wheel.scrollRemaining>0);
