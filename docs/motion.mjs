@@ -11,4 +11,3 @@ export function wheelDistance({deltaX=0,deltaY=0,deltaMode=0},height){
  return Math.max(-280,Math.min(280,delta*(deltaMode===1?16:deltaMode===2?height:1)))*.75;
 }
 export const easeBloom=(current,target,dt,reduced=false)=>reduced?target:current+(target-current)*(1-Math.exp(-4*dt));
-

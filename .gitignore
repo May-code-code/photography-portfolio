@@ -1,6 +1,9 @@
-# Photo assets stay local until explicitly approved for public release.
-docs/selected/
-*.zip
-*.tar.gz
+node_modules/
 .env
 .env.*
+!.env.example
+.sanity/
+.npm-cache/
+studio/dist/
+*.zip
+*.tar.gz

@@ -1,0 +1,1 @@
+{"name":"afterimage-studio","private":true,"type":"module","scripts":{"build":"sanity build","deploy":"sanity deploy --url afterimage-6h313hua --yes --schema-required"},"dependencies":{"sanity":"latest","react":"^19.0.0","react-dom":"^19.0.0","styled-components":"^6.0.0","@sanity/client":"latest"}}

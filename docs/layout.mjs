@@ -6,4 +6,3 @@ export function frameLayout(index,offset,width,height,focus,photo,energy=1,smoot
  const a=random(index),b=random(index+91),c=random(index+7),h=thumb*(1+(15*(.60+.40*a)-1)*influence);
  return {index,x:baseX+(c*2-1)*width*.026*influence,y:height/2+(b*2-1)*Math.min(height*.26,thumb*14)*influence,w:h*photo.width/photo.height,h,z:influence*10+a,influence};
 }
-
