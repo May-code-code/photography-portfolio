@@ -1,4 +1,4 @@
-import{wrap,frameLayout}from './layout.mjs?v=spacing-8';
+import{wrap,frameLayout}from './layout.mjs?v=accessible-1';
 import{advanceStrip,easeBloom,wheelDistance}from './motion.mjs?v=speed-25';
 const photos=window.PHOTOS||[],canvas=document.querySelector('#gallery'),ctx=canvas.getContext('2d'),cursor=document.querySelector('#cursor'),viewer=document.querySelector('#viewer'),image=document.querySelector('#viewer-image'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let width=innerWidth,height=innerHeight,offset=0,focus=width*.46,target=focus,pointer=null,hovering=false,drag=null,velocity=0,scrollRemaining=0,active=0,hover=null,page='index',open=-1,explosion=0,last=performance.now(),elapsed=0,items=[],keyboard=false,caption=-1,returnFocus;
@@ -29,8 +29,9 @@ function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/
  for(const f of items){if(f.influence>best.influence)best=f;const img=getImage(f.index);let x=f.x,y=f.y,w=f.w,h=f.h;
  if(explosion>.001){const angle=Math.atan2(y-height/2,x-focus);x+=Math.cos(angle)*width*.28*explosion;y+=Math.sin(angle)*height*.28*explosion;w*=1-.3*explosion;h*=1-.3*explosion}
  ctx.globalAlpha=(.78+.22*Math.min(1,f.influence*1.6))*(1-.55*explosion);if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-w/2,y-h/2,w,h);
- if(pointer&&!drag&&Math.abs(pointer.x-f.x)<f.w/2&&Math.abs(pointer.y-f.y)<f.h/2&&f.influence>.08)hover=f.index;
+ 
  }ctx.globalAlpha=1;
+ if(pointer&&!drag){const hits=items.filter(f=>f.influence>.08&&Math.abs(pointer.x-f.x)<Math.max(12,f.w/2)&&Math.abs(pointer.y-f.y)<Math.max(12,f.h/2));hits.sort((a,b)=>Math.hypot((pointer.x-a.x)/Math.max(12,a.w/2),(pointer.y-a.y)/Math.max(12,a.h/2))-Math.hypot((pointer.x-b.x)/Math.max(12,b.w/2),(pointer.y-b.y)/Math.max(12,b.h/2)));hover=hits[0]?.index??null;}
  const selected=open<0&&!drag?items.find(f=>f.index===hover):null;
  if(selected){
   ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,width,height);
@@ -52,7 +53,7 @@ function updateHover(){
 canvas.addEventListener('pointerenter',e=>{hovering=e.pointerType==='mouse';});
 canvas.addEventListener('pointermove',e=>{hovering=e.pointerType==='mouse';pointer={x:e.clientX,y:e.clientY};target=e.clientX;keyboard=false;cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.style.opacity=e.pointerType==='mouse'?'1':'0';if(drag){const dx=e.clientX-drag.last;offset-=dx*1.4;const now=performance.now();velocity=-dx*1.4/Math.max(.008,(now-drag.time)/1000)*.5;drag.time=now;drag.distance+=Math.abs(dx);drag.last=e.clientX}});
 canvas.addEventListener('pointerleave',()=>{hovering=false;pointer=null;cursor.style.opacity=0;});canvas.addEventListener('pointerdown',e=>{scrollRemaining=0;velocity=0;drag={last:e.clientX,distance:0,time:performance.now()};canvas.setPointerCapture(e.pointerId);target=e.clientX;pointer={x:e.clientX,y:e.clientY};keyboard=false});
-canvas.addEventListener('pointerup',e=>{if(drag?.distance<7){const hit=[...items].reverse().find(f=>Math.abs(e.clientX-f.x)<f.w/2&&Math.abs(e.clientY-f.y)<f.h/2&&f.influence>.08);if(hit)openPhoto(hit.index);else{target=e.clientX;keyboard=true}}drag=null;if(e.pointerType!=='mouse')pointer=null});canvas.addEventListener('pointercancel',()=>{drag=null;pointer=null;hovering=false;velocity=0;scrollRemaining=0});
+canvas.addEventListener('pointerup',e=>{if(drag?.distance<7){const hit=items.filter(f=>f.influence>.08&&Math.abs(e.clientX-f.x)<Math.max(12,f.w/2)&&Math.abs(e.clientY-f.y)<Math.max(12,f.h/2)).sort((a,b)=>Math.hypot((e.clientX-a.x)/Math.max(12,a.w/2),(e.clientY-a.y)/Math.max(12,a.h/2))-Math.hypot((e.clientX-b.x)/Math.max(12,b.w/2),(e.clientY-b.y)/Math.max(12,b.h/2)))[0];if(hit)openPhoto(hit.index);else{target=e.clientX;keyboard=true}}drag=null;if(e.pointerType!=='mouse')pointer=null});canvas.addEventListener('pointercancel',()=>{drag=null;pointer=null;hovering=false;velocity=0;scrollRemaining=0});
 
 canvas.addEventListener('wheel',e=>{if(e.ctrlKey||drag||open>=0)return;e.preventDefault();keyboard=false;velocity=0;scrollRemaining+=wheelDistance(e,height);target=e.clientX;},{passive:false});
 canvas.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();keyboard=true;velocity=0;scrollRemaining=0;let next=active+(e.key==='ArrowLeft'?-1:1);if(e.key==='Home')next=0;if(e.key==='End')next=photos.length-1;target=width/2;focus=target;offset=next*stepSize()-target;pointer=null}else if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhoto(active)}});
