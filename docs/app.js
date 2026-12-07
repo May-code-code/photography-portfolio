@@ -1,8 +1,8 @@
-import{wrap,frameLayout,limitOverlap}from './layout.mjs?v=stack-4';
+import{wrap,frameLayout,limitOverlap}from './layout.mjs?v=smooth-1';
 import{advanceStrip,easeBloom,wheelDistance}from './motion.mjs?v=speed-25';
 const photos=window.PHOTOS||[],canvas=document.querySelector('#gallery'),ctx=canvas.getContext('2d'),cursor=document.querySelector('#cursor'),viewer=document.querySelector('#viewer'),image=document.querySelector('#viewer-image'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let width=innerWidth,height=innerHeight,offset=0,focus=width*.46,target=focus,pointer=null,hovering=false,drag=null,velocity=0,scrollRemaining=0,active=0,hover=null,page='index',open=-1,explosion=0,last=performance.now(),elapsed=0,items=[],keyboard=false,caption=-1,returnFocus;
-const bloomState=new Map();
+const bloomState=new Map(),positionState=new Map();
 const cache=new Map(),photoAt=i=>photos[wrap(i,photos.length)];
 function getImage(i,full=false){const p=photoAt(i),url=full?p.src:p.thumb;if(!cache.has(url)){const img=new Image();img.onload=()=>document.querySelector('#loading').hidden=true;img.onerror=()=>{document.querySelector('#loading').textContent='部分照片加载失败，请刷新重试';document.querySelector('#loading').hidden=false};img.src=url;cache.set(url,img)}return cache.get(url)}
 function resize(){width=innerWidth;height=innerHeight;const ratio=Math.min(devicePixelRatio,1.5);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);target=Math.min(width,target)}
@@ -15,8 +15,9 @@ function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/
   focus+=(target-focus)*(reduced?1:1-Math.exp(-dt*(pointer?2.4:1)));
  }
  ctx.clearRect(0,0,width,height);
+ const visible=new Set();
  if(open<0){
-  const step=stepSize(),start=Math.floor((offset-500)/step),end=Math.ceil((offset+width+500)/step),visible=new Set();items=[];
+  const step=stepSize(),start=Math.floor((offset-500)/step),end=Math.ceil((offset+width+500)/step);items=[];
   for(let i=start;i<=end;i++){
    const ideal=frameLayout(i,offset,width,height,focus,photoAt(i));
    const influence=easeBloom(bloomState.get(i)??0,ideal.influence,dt,reduced);
@@ -25,13 +26,17 @@ function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/
   }
   for(const key of bloomState.keys())if(!visible.has(key))bloomState.delete(key);
  }
- limitOverlap(items);items.sort((a,b)=>a.z-b.z);hover=null;let best=items[0];
+ limitOverlap(items);
+ const blend=reduced?1:1-Math.exp(-dt*8);
+ for(const f of items){const previous=positionState.get(f.index);if(previous){f.x=previous.x+(f.x-previous.x)*blend;f.y=previous.y+(f.y-previous.y)*blend;f.w=previous.w+(f.w-previous.w)*blend;f.h=previous.h+(f.h-previous.h)*blend;}positionState.set(f.index,{x:f.x,y:f.y,w:f.w,h:f.h});}
+ for(const key of positionState.keys())if(!visible.has(key))positionState.delete(key);
+ items.sort((a,b)=>a.z-b.z);const priorHover=hover;hover=null;let best=items[0];
  for(const f of items){if(f.influence>best.influence)best=f;const img=getImage(f.index);let x=f.x,y=f.y,w=f.w,h=f.h;
  if(explosion>.001){const angle=Math.atan2(y-height/2,x-focus);x+=Math.cos(angle)*width*.28*explosion;y+=Math.sin(angle)*height*.28*explosion;w*=1-.3*explosion;h*=1-.3*explosion}
  ctx.globalAlpha=(.78+.22*Math.min(1,f.influence*1.6))*(1-.55*explosion);if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-w/2,y-h/2,w,h);
  
  }ctx.globalAlpha=1;
- if(pointer&&!drag){const hits=items.filter(f=>f.influence>.08&&Math.abs(pointer.x-f.x)<Math.max(12,f.w/2)&&Math.abs(pointer.y-f.y)<Math.max(12,f.h/2));hits.sort((a,b)=>Math.hypot((pointer.x-a.x)/Math.max(12,a.w/2),(pointer.y-a.y)/Math.max(12,a.h/2))-Math.hypot((pointer.x-b.x)/Math.max(12,b.w/2),(pointer.y-b.y)/Math.max(12,b.h/2)));hover=hits[0]?.index??null;}
+ if(pointer&&!drag){const hits=items.filter(f=>f.influence>.08&&Math.abs(pointer.x-f.x)<Math.max(12,f.w/2)&&Math.abs(pointer.y-f.y)<Math.max(12,f.h/2));hits.sort((a,b)=>Math.hypot((pointer.x-a.x)/Math.max(12,a.w/2),(pointer.y-a.y)/Math.max(12,a.h/2))-Math.hypot((pointer.x-b.x)/Math.max(12,b.w/2),(pointer.y-b.y)/Math.max(12,b.h/2)));const retained=hits.find(f=>f.index===priorHover);hover=(retained??hits[0])?.index??null;}
  const selected=open<0&&!drag?items.find(f=>f.index===hover):null;
  if(selected){
   ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,width,height);
