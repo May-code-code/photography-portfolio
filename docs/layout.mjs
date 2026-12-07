@@ -17,26 +17,18 @@ export function limitOverlap(frames,maxRatio=.6){
  const expanded=frames.filter(f=>f.influence>.18).sort((a,b)=>b.influence-a.influence);
  const placed=[];
  for(const frame of expanded){
-  const origin={x:frame.x,y:frame.y};
-  if(placed.some(other=>overlapRatio(frame,other)>maxRatio)){
-   const turn=frame.index*2.399963229728653;
-   let found=false;
-   for(let ring=1;ring<=32&&!found;ring++){
-    const radius=ring*Math.max(5,Math.min(frame.w,frame.h)*.065);
-    let best=null;
-    for(let n=0;n<20;n++){
-     const angle=turn+n*Math.PI*2/20;
-     const candidate={...frame,x:origin.x+Math.cos(angle)*radius,y:origin.y+Math.sin(angle)*radius};
-     if(placed.every(other=>overlapRatio(candidate,other)<=maxRatio+1e-6)){
-      const score=Math.abs(candidate.y-origin.y)*.08+Math.abs(candidate.x-origin.x)*.035+n*.001;
-      if(!best||score<best.score)best={...candidate,score};
-     }
-    }
-    if(best){frame.x=best.x;frame.y=best.y;found=true}
-   }
+  for(let n=0;n<500;n++){
+   const blocker=placed.find(other=>overlapRatio(frame,other)>maxRatio+1e-6);
+   if(!blocker)break;
+   const dx=frame.x-blocker.x,dy=frame.y-blocker.y;
+   const angle=Math.atan2(dy||Math.sin(frame.index*7.31)*20,dx||Math.cos(frame.index*5.17)*20);
+   if(n>80){frame.x+=(frame.index<blocker.index?-1:1)*Math.max(5,frame.w*.12);frame.y+=(frame.y<blocker.y?-1:1)*Math.max(3,frame.h*.045);continue;}
+   frame.x+=Math.cos(angle)*Math.max(3,frame.w*.045);
+   frame.y+=Math.sin(angle)*Math.max(3,frame.h*.045);
   }
   placed.push(frame);
  }
  return frames;
 }
+
 
