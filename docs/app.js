@@ -1,4 +1,4 @@
-import{wrap,frameLayout}from './layout.mjs?v=accessible-2';
+import{wrap,frameLayout,limitOverlap}from './layout.mjs?v=stack-3';
 import{advanceStrip,easeBloom,wheelDistance}from './motion.mjs?v=speed-25';
 const photos=window.PHOTOS||[],canvas=document.querySelector('#gallery'),ctx=canvas.getContext('2d'),cursor=document.querySelector('#cursor'),viewer=document.querySelector('#viewer'),image=document.querySelector('#viewer-image'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let width=innerWidth,height=innerHeight,offset=0,focus=width*.46,target=focus,pointer=null,hovering=false,drag=null,velocity=0,scrollRemaining=0,active=0,hover=null,page='index',open=-1,explosion=0,last=performance.now(),elapsed=0,items=[],keyboard=false,caption=-1,returnFocus;
@@ -25,7 +25,7 @@ function draw(now){requestAnimationFrame(draw);const dt=Math.min(.05,(now-last)/
   }
   for(const key of bloomState.keys())if(!visible.has(key))bloomState.delete(key);
  }
- items.sort((a,b)=>a.z-b.z);hover=null;let best=items[0];
+ limitOverlap(items);items.sort((a,b)=>a.z-b.z);hover=null;let best=items[0];
  for(const f of items){if(f.influence>best.influence)best=f;const img=getImage(f.index);let x=f.x,y=f.y,w=f.w,h=f.h;
  if(explosion>.001){const angle=Math.atan2(y-height/2,x-focus);x+=Math.cos(angle)*width*.28*explosion;y+=Math.sin(angle)*height*.28*explosion;w*=1-.3*explosion;h*=1-.3*explosion}
  ctx.globalAlpha=(.78+.22*Math.min(1,f.influence*1.6))*(1-.55*explosion);if(img.complete&&img.naturalWidth)ctx.drawImage(img,x-w/2,y-h/2,w,h);
