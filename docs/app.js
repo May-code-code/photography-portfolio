@@ -1,4 +1,4 @@
-import{wrap,frameLayout,limitOverlap}from './layout.mjs?v=stack-3';
+import{wrap,frameLayout,limitOverlap}from './layout.mjs?v=stack-4';
 import{advanceStrip,easeBloom,wheelDistance}from './motion.mjs?v=speed-25';
 const photos=window.PHOTOS||[],canvas=document.querySelector('#gallery'),ctx=canvas.getContext('2d'),cursor=document.querySelector('#cursor'),viewer=document.querySelector('#viewer'),image=document.querySelector('#viewer-image'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let width=innerWidth,height=innerHeight,offset=0,focus=width*.46,target=focus,pointer=null,hovering=false,drag=null,velocity=0,scrollRemaining=0,active=0,hover=null,page='index',open=-1,explosion=0,last=performance.now(),elapsed=0,items=[],keyboard=false,caption=-1,returnFocus;
@@ -75,3 +75,4 @@ function populate(){filtered=photos.map((_,i)=>i).filter(i=>filter.value==='全�
 [...new Set(photos.map(p=>p.collection))].forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filter.append(o)});filter.onchange=populate;document.querySelector('#load-more').onclick=loadMore;
 function navigate(name){page=['index','archive','about'].includes(name)?name:'index';document.querySelectorAll('main,body>section').forEach(el=>el.hidden=el.id!==page);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));cursor.style.opacity=0;hovering=false;pointer=null;if(page==='archive'&&!grid.children.length)populate();scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.page;navigate(b.dataset.page)});addEventListener('hashchange',()=>navigate(location.hash.slice(1)));addEventListener('resize',resize);document.querySelector('#total').textContent=photos.length;if(photos.length){resize();navigate(location.hash.slice(1));requestAnimationFrame(draw)}else document.querySelector('#loading').textContent='照片目录尚未生成。';
+
