@@ -1,10 +1,10 @@
-// Hover stops passive movement; explicit wheel input still moves the strip.
+// The strip keeps its one-way drift while the pointer explores photographs.
 export function advanceStrip({offset,velocity,scrollRemaining=0,hovering=false,dragging=false,paused=false,reduced=false},dt){
- if(dragging||paused)return {offset,velocity,scrollRemaining};
+ if(paused)return {offset,velocity,scrollRemaining};
  const decay=Math.exp(-3*dt);
- if(hovering)velocity=0;
+
  const wheelStep=reduced||Math.abs(scrollRemaining)<.1?scrollRemaining:scrollRemaining*(1-Math.exp(-12*dt));
- return {offset:offset+(reduced||hovering?0:25*dt)+velocity*(1-decay)/3+wheelStep,velocity:velocity*decay,scrollRemaining:scrollRemaining-wheelStep};
+ return {offset:offset+(reduced?0:25*dt)+(dragging?0:velocity*(1-decay)/3)+wheelStep,velocity:dragging?velocity:velocity*decay,scrollRemaining:scrollRemaining-wheelStep};
 }
 export function wheelDistance({deltaX=0,deltaY=0,deltaMode=0},height){
  const delta=Math.abs(deltaX)>Math.abs(deltaY)?deltaX:deltaY;

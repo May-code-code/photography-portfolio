@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {wrap,frameLayout} from './dist/layout.mjs';
+import {wrap,frameLayout} from './docs/layout.mjs';
 const p={width:4000,height:6000};
 for(const w of [390,1440,1920]){
  const frames=Array.from({length:250},(_,i)=>frameLayout(i,0,w,900,w/2,p));
